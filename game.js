@@ -123,6 +123,10 @@ function updateHUD(){
   for(var i=0;i<Math.max(0,G.lives);i++) hearts+='🛸';
   $('hudLives').textContent = hearts || '—';
   $('hudLives').style.color='';
+  $('miniScore').textContent=fmt(G.score);
+  $('miniPhase').textContent = p? (p.final? 'FINAL' : p.n+' / 10') : '—';
+  $('miniLives').textContent = hearts || '—';
+  $('miniBombs').textContent = G.bombs;
   $('hudCombo').textContent = Math.floor(G.cleanTime)+'s';
   $('hudMult').textContent = G.mult;
   $('hudWeapon').textContent = 'Nv. '+(player? player.weapon : 1);
@@ -204,11 +208,12 @@ function restartPhase(){
 function pauseGame(){
   if(state!=='playing') return;
   state='paused';
+  $('btnMiniPause').textContent='▶ Continuar';
   var p=PHASES[G.phaseIdx];
   $('pauseInfo').textContent='Fase '+(p.final?'Final':p.n)+' — '+p.name+' • '+fmt(G.score)+' pontos • '+G.lives+' vida(s)';
   showOverlay('ovPause');
 }
-function resumeGame(){ if(state!=='paused') return; state='playing'; showOverlay(null); ac(); }
+function resumeGame(){ if(state!=='paused') return; state='playing'; $('btnMiniPause').textContent='⏸ Pausar'; showOverlay(null); ac(); }
 function quitToMenu(){
   state='menu'; G=null; player=null;
   bullets=[]; ebullets=[]; enemies=[]; parts=[]; powers=[];
@@ -373,10 +378,11 @@ function update(dt){
   if(mvx&&mvy){ mvx*=0.7071; mvy*=0.7071; }
   player.x=clamp(player.x+mvx*player.speed*dt, 20, W-20);
   player.y=clamp(player.y+mvy*player.speed*dt, H*0.35, H-24);
-  // manche virtual: velocidade proporcional à inclinação
+  // manche virtual: velocidade proporcional à inclinação (resposta rápida, sem suavização)
   if(joy.x||joy.y){
-    player.x=clamp(player.x+joy.x*player.speed*dt, 20, W-20);
-    player.y=clamp(player.y+joy.y*player.speed*dt, H*0.35, H-24);
+    var js = player.speed*1.45; // manche mais ágil que as setas: inclinação máxima = velocidade máxima na hora
+    player.x=clamp(player.x+joy.x*js*dt, 20, W-20);
+    player.y=clamp(player.y+joy.y*js*dt, H*0.35, H-24);
   }
   if(player.invuln>0) player.invuln-=dt;
   if(player.shieldT>0) player.shieldT-=dt;
@@ -666,9 +672,16 @@ function draw(){
 }
 
 /* ================= loop ================= */
-var lastT=0;
+var lastT=0, chromePlaying=null;
 function loop(ts){
   var dt=Math.min(0.033,(ts-lastT)/1000||0.016); lastT=ts;
+  // topo minimizado durante a partida; volta sozinho no menu, na pausa de fim de fase e no fim do jogo
+  var playingNow = (state==='playing'||state==='paused');
+  if(playingNow!==chromePlaying){
+    chromePlaying=playingNow;
+    document.body.classList.toggle('is-playing', playingNow);
+    if(playingNow){ window.scrollTo(0,0); }
+  }
   update(dt); draw();
   requestAnimationFrame(loop);
 }
@@ -724,15 +737,27 @@ document.querySelectorAll('.tbtn').forEach(function(btn){
 // virtual joystick (manche): empurre o knob para mover a nave; empurrar também atira
 var stickEl=$('stick'), knobEl=$('stickKnob'), stickId=null;
 function stickMove(e){
+  // usa o evento mais recente do navegador (coalesced) para não ficar um passo atrás do dedo
+  var ev=e;
+  if(e.getCoalescedEvents){ var co=e.getCoalescedEvents(); if(co && co.length) ev=co[co.length-1]; }
   var r=stickEl.getBoundingClientRect();
   var max=r.width/2-4;
-  var dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2);
+  var dx=ev.clientX-(r.left+r.width/2), dy=ev.clientY-(r.top+r.height/2);
   var len=Math.sqrt(dx*dx+dy*dy);
   if(len>max){ dx*=max/len; dy*=max/len; len=max; }
-  knobEl.style.transform='translate(calc(-50% + '+dx+'px), calc(-50% + '+dy+'px))';
-  var DEAD=9;
+  knobEl.style.transform='translate3d(calc(-50% + '+dx+'px), calc(-50% + '+dy+'px), 0)';
+  var DEAD=4; // zona morta pequena: a nave responde ao primeiro toque de inclinação
   if(len<DEAD){ joy.x=0; joy.y=0; joy.firing=false; }
-  else { joy.x=dx/max; joy.y=dy/max; joy.firing=true; }
+  else {
+    // compensa a zona morta para não haver "salto" nem atraso ao sair do centro
+    var mag=(len-DEAD)/(max-DEAD);
+    joy.x=(dx/len)*mag; joy.y=(dy/len)*mag; joy.firing=true;
+    // resposta imediata: move a nave já neste evento, sem esperar o próximo quadro
+    if(state==='playing' && player && player.alive){
+      player.x=clamp(player.x+joy.x*player.speed*1.45*(1/60), 20, W-20);
+      player.y=clamp(player.y+joy.y*player.speed*1.45*(1/60), H*0.35, H-24);
+    }
+  }
 }
 function stickReset(){
   stickId=null; joy.x=0; joy.y=0; joy.firing=false;
@@ -782,6 +807,8 @@ $('btnPlay2').addEventListener('click',function(){
   else if(state==='phaseclear') nextPhase();
 });
 $('btnPause').addEventListener('click',function(){ if(state==='playing') pauseGame(); else if(state==='paused') resumeGame(); });
+$('btnMiniPause').addEventListener('click',function(){ if(state==='playing') pauseGame(); else if(state==='paused') resumeGame(); });
+$('btnMiniRestart').addEventListener('click',function(){ if(G&&(state==='playing'||state==='paused')) restartPhase(); });
 $('btnRestart').addEventListener('click',function(){ if(G&&(state==='playing'||state==='paused'||state==='phaseclear')) restartPhase(); });
 $('btnResume').addEventListener('click',resumeGame);
 $('btnRestartFromPause').addEventListener('click',restartPhase);

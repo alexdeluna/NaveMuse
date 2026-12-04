@@ -31,6 +31,15 @@
   <div class="layout">
     <!-- ============ GAME ============ -->
     <section class="game-shell" aria-label="Área do jogo">
+      <div class="mini-hud" id="miniHud" aria-label="Resumo da partida">
+        <span class="mh-score">Pontos <b id="miniScore">0</b></span>
+        <span class="mh-phase">Fase <b id="miniPhase">—</b></span>
+        <span class="mh-lives" id="miniLives" aria-label="Vidas">🛸🛸🛸</span>
+        <span>💣 <b id="miniBombs">3</b></span>
+        <span class="mh-spacer"></span>
+        <button class="mh-btn" id="btnMiniPause" type="button">⏸ Pausar</button>
+        <button class="mh-btn" id="btnMiniRestart" type="button">↺ Fase</button>
+      </div>
       <div class="hud">
         <div class="hud-cell">
           <div class="hud-label">Pontos</div>
@@ -212,7 +221,7 @@
           <div class="key-row"><kbd>R</kbd><span><b>Reiniciar</b> a fase atual</span></div>
           <div class="key-row"><span style="font-size:17px">🕹️</span><span><b>Manche</b> (celular) — empurre para mover; empurrar também atira</span></div>
         </div>
-        <p class="note" style="margin-top:12px">Pegue os itens que caem dos inimigos: <b style="color:var(--yellow)">⬆ arma melhor</b>, <b style="color:var(--green)">🛡 escudo</b>, <b style="color:#ff8fa0">💣 bomba</b> e, raramente, <b style="color:var(--red)">❤️ vida</b>. No celular, use as setas ou o manche virtual na parte de baixo do jogo — ou arraste o dedo sobre a tela.</p>
+        <p class="note" style="margin-top:12px">Pegue os itens que caem dos inimigos: <b style="color:var(--yellow)">⬆ arma melhor</b>, <b style="color:var(--green)">🛡 escudo</b>, <b style="color:#ff8fa0">💣 bomba</b> e, raramente, <b style="color:var(--red)">❤️ vida</b>. No celular, use as setas ou o manche virtual — ou arraste o dedo sobre a tela. Ao começar a partida, o topo da página é minimizado automaticamente (fica só uma barrinha com pontos, fase, vidas e pausa), os controles ficam fixos na parte de baixo da tela e o topo completo volta no menu e no fim da partida.</p>
       </div>
 
       <div class="panel">

@@ -179,3 +179,55 @@
   .warn-flash{animation:warnflash .5s steps(2) 6}
   @keyframes warnflash{50%{background:rgba(255,46,77,.16)}}
   @media (prefers-reduced-motion: reduce){.warn-flash{animation:none}}
+
+  /* ---------- mini HUD: só durante a partida ---------- */
+  .mini-hud{
+    display:none;align-items:center;gap:6px 14px;flex-wrap:wrap;
+    background:var(--panel);border-bottom:1px solid var(--line);
+    padding:6px 10px;font-size:14px;font-weight:700;color:var(--muted);
+  }
+  .mini-hud b{color:var(--text);font-family:"Orbitron",sans-serif;font-size:14px}
+  .mini-hud .mh-score b{color:var(--yellow)}
+  .mini-hud .mh-phase b{color:var(--blue)}
+  .mini-hud .mh-lives{letter-spacing:2px;font-size:14px}
+  .mini-hud .mh-spacer{flex:1}
+  .mini-hud .mh-btn{
+    min-height:34px;padding:5px 12px;border-radius:7px;border:1px solid var(--line2);
+    background:var(--panel2);color:var(--text);font-weight:700;font-size:13px;
+    letter-spacing:.05em;text-transform:uppercase;cursor:pointer;
+  }
+  .mini-hud .mh-btn:active{transform:translateY(1px)}
+
+  /* ---------- modo partida: topo minimizado, manche fixo embaixo ---------- */
+  body.is-playing .topbar{display:none}
+  body.is-playing .hud,body.is-playing .subbar{display:none}
+  body.is-playing .game-controls{display:none}
+  body.is-playing .mini-hud{display:flex}
+  /* knob sem transição e pronto para arrastar sem atraso */
+  .stick-knob{will-change:transform}
+  .stick{touch-action:none}
+  @media (max-width:920px){
+    body.is-playing .wrap{padding:6px 8px 10px}
+    body.is-playing .side{display:none}
+    body.is-playing .layout{display:block}
+    body.is-playing .game-shell{
+      display:flex;flex-direction:column;
+      height:calc(100dvh - 12px);max-height:calc(100dvh - 12px);
+    }
+    body.is-playing .mini-hud{flex:0 0 auto}
+    body.is-playing .canvas-wrap{
+      flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;
+    }
+    body.is-playing canvas{width:auto;height:100%;max-width:100%}
+    body.is-playing .touch{
+      flex:0 0 auto;flex-wrap:nowrap;gap:6px;
+      padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+    }
+    body.is-playing .touch .pad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px);gap:4px}
+    body.is-playing .tbtn{width:42px;height:42px;font-size:16px;border-radius:10px}
+    body.is-playing .stick-wrap{order:0;width:auto;margin-top:0}
+    body.is-playing .stick{width:84px;height:84px}
+    body.is-playing .stick-knob{width:38px;height:38px}
+    body.is-playing .stick-label{display:none}
+    body.is-playing .touch .acts{gap:5px}
+  }
