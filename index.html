@@ -101,20 +101,26 @@
         <div class="overlay" id="ovSpeed">
           <div class="speed-card">
             <h2>Controle a nave e <span class="y">escolha sua velocidade</span></h2>
-            <p>Mova a nave aqui nesta apresentação para sentir a velocidade — sem inimigos, é só teste. Troque o nível e a nave responde na hora.</p>
+            <p>Escolha um nível e este painel some: a nave fica livre na tela inteira para você testar a velocidade — sem inimigos, é só teste. Para trocar, toque em “Alterar velocidade”.</p>
             <div class="speed-options" role="radiogroup" aria-label="Velocidade da nave, de 1 a 5">
-              <button type="button" class="speed-opt" data-level="1" role="radio" aria-checked="false"><span class="n">1</span><span class="v">185 px/s</span></button>
-              <button type="button" class="speed-opt" data-level="2" role="radio" aria-checked="false"><span class="n">2</span><span class="v">210 px/s</span></button>
-              <button type="button" class="speed-opt" data-level="3" role="radio" aria-checked="false"><span class="n">3</span><span class="v">235 px/s</span></button>
-              <button type="button" class="speed-opt" data-level="4" role="radio" aria-checked="false"><span class="n">4</span><span class="v">260 px/s</span></button>
-              <button type="button" class="speed-opt" data-level="5" role="radio" aria-checked="false"><span class="n">5</span><span class="v">285 px/s</span></button>
+              <button type="button" class="speed-opt" data-level="1" role="radio" aria-checked="false"><span class="n">1</span><span class="v">93 px/s</span></button>
+              <button type="button" class="speed-opt" data-level="2" role="radio" aria-checked="false"><span class="n">2</span><span class="v">116 px/s</span></button>
+              <button type="button" class="speed-opt" data-level="3" role="radio" aria-checked="false"><span class="n">3</span><span class="v">139 px/s</span></button>
+              <button type="button" class="speed-opt" data-level="4" role="radio" aria-checked="false"><span class="n">4</span><span class="v">162 px/s</span></button>
+              <button type="button" class="speed-opt" data-level="5" role="radio" aria-checked="false"><span class="n">5</span><span class="v">185 px/s</span></button>
             </div>
-            <div class="speed-current">Velocidade escolhida: <b id="speedCurrent">Nível 3 — 235 px/s</b></div>
+            <div class="speed-current">Velocidade escolhida: <b id="speedCurrent">Nível 3 — 139 px/s</b></div>
             <div class="btnrow">
+              <button class="btn big" id="btnTestSpeed" type="button">🕹️ Testar velocidade</button>
               <button class="btn primary big" id="btnAdventure" type="button">▶ Iniciar aventura</button>
             </div>
           </div>
-          <div class="speed-hint">Teste com as setas, o manche ou arrastando o dedo — a partida só começa no botão Iniciar aventura.</div>
+          <div class="speed-testbar">
+            <button class="btn" id="btnChangeSpeed" type="button">↺ Alterar velocidade</button>
+            <span class="speed-test-label">Testando: <b id="speedTestLabel">Nível 3 — 139 px/s</b></span>
+            <button class="btn primary" id="btnAdventure2" type="button">▶ Iniciar aventura</button>
+          </div>
+          <div class="speed-hint">Ao escolher um nível, este painel some e a nave fica livre na tela para testar. A partida só começa no botão Iniciar aventura.</div>
         </div>
 
         <!-- PAUSE -->
@@ -242,7 +248,7 @@
           <div class="key-row"><kbd>P</kbd><span><b>Pausar</b> / continuar</span></div>
           <div class="key-row"><kbd>R</kbd><span><b>Reiniciar</b> a fase atual</span></div>
           <div class="key-row"><span style="font-size:17px">🕹️</span><span><b>Manche</b> (celular) — empurre para indicar a direção; empurrar também atira</span></div>
-          <div class="key-row"><kbd>1–5</kbd><span><b>Velocidade</b> — escolhida na tela antes da aventura (nível 1 = velocidade dos disparos inimigos, 185 px/s; sobe de 25 em 25 até 285 px/s)</span></div>
+          <div class="key-row"><kbd>1–5</kbd><span><b>Velocidade</b> — escolhida na tela antes da aventura (nível 1 = 93 px/s, metade da antiga velocidade 1; nível 5 = 185 px/s, a velocidade dos disparos inimigos; sobe de ~23 em ~23)</span></div>
         </div>
         <p class="note" style="margin-top:12px">Pegue os itens que caem dos inimigos: <b style="color:var(--yellow)">⬆ arma melhor</b>, <b style="color:var(--green)">🛡 escudo</b>, <b style="color:#ff8fa0">💣 bomba</b> e, raramente, <b style="color:var(--red)">❤️ vida</b>. No celular, use as setas ou o manche virtual — ou arraste o dedo sobre a tela. Antes de cada aventura você escolhe a <b>velocidade da nave (1 a 5)</b> numa tela de teste e ela fica salva para as próximas partidas da sessão. Durante a partida, a nave anda sempre na <b>velocidade constante do nível escolhido</b>, igual em todos os controles (teclado, setas e manche): o manche só indica a direção, sem acelerar conforme a inclinação — assim o desvio fica preciso e previsível. Ao começar a partida, o topo da página é minimizado automaticamente (fica só uma barrinha com pontos, fase, vidas e pausa), os controles ficam fixos na parte de baixo da tela e o topo completo volta no menu e no fim da partida.</p>
       </div>

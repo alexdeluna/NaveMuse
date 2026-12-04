@@ -41,10 +41,10 @@ var SFX = {
 var W=480, H=640;
 var EXTRA_LIFE_EVERY = 5000;
 /* Velocidades escolhíveis da nave (níveis 1–5), em px/s.
-   Nível 1 = 185 px/s, a velocidade dos disparos dos inimigos atiradores neste
-   jogo (projéteis comuns). Sobe de 25 em 25 — intervalos pequenos e iguais —
-   até 285 px/s no nível 5, abaixo dos 302 px/s fixos antigos. */
-var SPEED_LEVELS = [185, 210, 235, 260, 285];
+   A antiga velocidade 1 (185 px/s, a dos disparos dos inimigos atiradores)
+   virou o MÁXIMO: agora é o nível 5. A nova velocidade 1 é a metade disso:
+   93 px/s. Os níveis sobem em intervalos iguais de ~23 px/s. */
+var SPEED_LEVELS = [93, 116, 139, 162, 185];
 var speedLevel = 3; // nível salvo da sessão; pré-selecionado ao reabrir a tela
 var PHASES = [
   {n:1,  name:"Órbita Baixa",      wave:26, spawn:1.05, spd:1.00, boss:"Sentinela V-1",   bossHp:70},
@@ -183,6 +183,7 @@ function applySpeed(n){
     b.setAttribute('aria-checked', on? 'true':'false');
   });
   $('speedCurrent').textContent = 'Nível '+speedLevel+' — '+SPEED_LEVELS[speedLevel-1]+' px/s';
+  var tl=$('speedTestLabel'); if(tl) tl.textContent = 'Nível '+speedLevel+' — '+SPEED_LEVELS[speedLevel-1]+' px/s';
   $('miniSpeed').textContent = speedLevel;
   $('hudSpeed').textContent = 'Nv. '+speedLevel+' ('+SPEED_LEVELS[speedLevel-1]+' px/s)';
 }
@@ -194,9 +195,18 @@ function openSpeedSetup(){
   bullets=[]; ebullets=[]; enemies=[]; powers=[]; parts=[]; boss=null;
   $('bossBar').classList.remove('show');
   applySpeed(speedLevel); // pré-seleciona o nível salvo nesta sessão
+  $('ovSpeed').classList.remove('testing'); // abre sempre com o seletor visível
   state='setup';
   showOverlay('ovSpeed');
   ac();
+}
+function showSpeedTest(){ // painel some: nave livre na tela, só os 2 botões
+  if(state!=='setup') return;
+  $('ovSpeed').classList.add('testing'); ac();
+}
+function showSpeedPicker(){ // "Alterar velocidade": seletor volta
+  if(state!=='setup') return;
+  $('ovSpeed').classList.remove('testing'); ac();
 }
 function startGame(){
   var name=($('pilotName').value||'').trim().toUpperCase();
@@ -755,7 +765,7 @@ document.addEventListener('keydown',function(e){
   if(k.toLowerCase()==='r'){
     if(state==='playing'||state==='paused') restartPhase();
   }
-  if(state==='setup' && ['1','2','3','4','5'].indexOf(k)>=0){ applySpeed(parseInt(k,10)); }
+  if(state==='setup' && ['1','2','3','4','5'].indexOf(k)>=0){ applySpeed(parseInt(k,10)); showSpeedTest(); }
   if(k==='Enter'){
     // na tela de velocidade, NENHUMA tecla fecha a tela: só o botão "Iniciar aventura"
     if(state==='menu') openSpeedSetup();
@@ -859,8 +869,11 @@ $('btnAdventure').addEventListener('click',function(){
   // nível escolhido (speedLevel fica na sessão) e começa a partida.
   if(state==='setup') startGame();
 });
+$('btnAdventure2').addEventListener('click',function(){ if(state==='setup') startGame(); });
+$('btnTestSpeed').addEventListener('click',showSpeedTest);
+$('btnChangeSpeed').addEventListener('click',showSpeedPicker);
 document.querySelectorAll('.speed-opt').forEach(function(b){
-  b.addEventListener('click',function(){ applySpeed(parseInt(b.getAttribute('data-level'),10)); ac(); });
+  b.addEventListener('click',function(){ applySpeed(parseInt(b.getAttribute('data-level'),10)); showSpeedTest(); });
 });
 $('btnPlay2').addEventListener('click',function(){
   if(state==='menu'||state==='gameover'||state==='victory') openSpeedSetup();

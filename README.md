@@ -1,15 +1,15 @@
-# Jogo de Nave Espacial — código separado (versão escolha de velocidade)
+# Jogo de Nave Espacial — código separado (escala nova + teste com tela limpa)
 
-## Novidade desta versão
-- Ao clicar em Jogar, abre a tela "Controle a nave e escolha sua velocidade" — o jogo NÃO começa direto.
-- Nessa tela você move a nave de teste (setas/teclado, D-pad, manche ou arrastar; sem inimigos e sem dano) e escolhe a velocidade de 1 a 5, com efeito imediato. Também dá para usar as teclas 1–5.
-- Escala: nível 1 = 185 px/s (velocidade real dos disparos dos inimigos atiradores), subindo de 25 em 25: 185 / 210 / 235 / 260 / 285 px/s. Nível 5 abaixo dos 302 px/s antigos.
-- A tela só sai pelo botão "Iniciar aventura". A escolha fica salva na sessão, é aplicada como velocidade fixa da partida e vem pré-selecionada na próxima vez.
-- Durante a partida: velocidade única, fixa e constante no nível escolhido, igual para todos os controles, diagonal normalizada, sem inércia.
-- O nível atual aparece no HUD, na barrinha compacta e no painel de Controles.
+## Novidades desta versão
+- NOVA ESCALA DE VELOCIDADE: 93 / 116 / 139 / 162 / 185 px/s.
+  A antiga velocidade 1 (185) virou o nível 5 (máximo); a nova velocidade 1 (93) é metade dela. Intervalos iguais de ~23.
+- FLUXO DE TESTE: na tela "Controle a nave e escolha sua velocidade", ao escolher um nível o painel de ajuste SOME e a nave fica livre na tela para testar, restando só uma barra fina com "Alterar velocidade" e "Iniciar aventura".
+  "Alterar velocidade" traz o seletor de volta para trocar e testar outra, quantas vezes quiser.
+  Só "Iniciar aventura" salva o nível (sessão, pré-selecionado pelo número 1–5 na próxima vez) e começa a partida.
 
 ## Mantido
-- Topo minimizado na partida, controles fixos na parte inferior no celular, manche rápido.
+- Velocidade fixa e constante no nível escolhido durante a partida, sem progressão/inércia, diagonal normalizada, igual em todos os controles.
+- Topo minimizado na partida, controles fixos embaixo no celular, manche rápido.
 - 3 vidas, vida extra a cada 5.000 pontos, 10 fases com chefão e Desafio Final.
 
 ## Arquivos

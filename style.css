@@ -210,6 +210,23 @@
   }
   body.is-setup .mini-hud{display:none}
 
+  /* modo teste: painel de ajuste some, sobra só a barra fina com os dois botões */
+  #ovSpeed.testing{background:linear-gradient(180deg, rgba(2,3,12,.55), rgba(2,3,12,0) 34%)}
+  #ovSpeed.testing .speed-card{display:none}
+  #ovSpeed.testing .speed-hint{display:none}
+  .speed-testbar{
+    display:none;position:absolute;top:10px;left:10px;right:10px;
+    align-items:center;justify-content:space-between;gap:8px;pointer-events:none;
+  }
+  #ovSpeed.testing .speed-testbar{display:flex}
+  .speed-testbar .btn{pointer-events:auto;min-height:38px;padding:7px 13px;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+  .speed-test-label{
+    background:rgba(5,9,20,.82);border:1px solid var(--line);border-radius:8px;padding:6px 10px;
+    color:var(--muted);font-size:13px;font-weight:700;white-space:nowrap;
+  }
+  .speed-test-label b{color:var(--yellow);font-family:"Orbitron",sans-serif}
+  @media (max-width:480px){.speed-test-label{display:none}}
+
   /* ---------- mini HUD: só durante a partida ---------- */
   .mini-hud{
     display:none;align-items:center;gap:6px 14px;flex-wrap:wrap;
