@@ -1,26 +1,18 @@
-# Jogo de Nave Espacial — código separado (versão velocidade fixa)
+# Jogo de Nave Espacial — código separado (versão escolha de velocidade)
 
 ## Novidade desta versão
-- Velocidade da nave agora é ÚNICA e CONSTANTE: 302 px/s (equivalente proporcional à referência de 340 px/s do gênero para este canvas de 480px — atravessa a tela em ~1,6s).
-- Sem velocidade progressiva: o manche só indica a direção (vetor normalizado), sem multiplicador e sem acelerar conforme a inclinação.
-- Sem inércia: a nave muda de direção e para instantaneamente.
-- Diagonal normalizada: mesma velocidade do movimento reto.
-- A mesma velocidade vale para teclado, D-pad e manche.
+- Ao clicar em Jogar, abre a tela "Controle a nave e escolha sua velocidade" — o jogo NÃO começa direto.
+- Nessa tela você move a nave de teste (setas/teclado, D-pad, manche ou arrastar; sem inimigos e sem dano) e escolhe a velocidade de 1 a 5, com efeito imediato. Também dá para usar as teclas 1–5.
+- Escala: nível 1 = 185 px/s (velocidade real dos disparos dos inimigos atiradores), subindo de 25 em 25: 185 / 210 / 235 / 260 / 285 px/s. Nível 5 abaixo dos 302 px/s antigos.
+- A tela só sai pelo botão "Iniciar aventura". A escolha fica salva na sessão, é aplicada como velocidade fixa da partida e vem pré-selecionada na próxima vez.
+- Durante a partida: velocidade única, fixa e constante no nível escolhido, igual para todos os controles, diagonal normalizada, sem inércia.
+- O nível atual aparece no HUD, na barrinha compacta e no painel de Controles.
 
-## Mantido das versões anteriores
-- Topo minimizado durante a partida, barrinha compacta, controles fixos na parte inferior no celular.
-- Manche com resposta rápida (zona morta de 4px).
+## Mantido
+- Topo minimizado na partida, controles fixos na parte inferior no celular, manche rápido.
+- 3 vidas, vida extra a cada 5.000 pontos, 10 fases com chefão e Desafio Final.
 
 ## Arquivos
 - `index.html` — estrutura. Abra para jogar / envie ao GitHub Pages.
-- `style.css` — visual.
-- `game.js` — lógica do jogo.
+- `style.css` — visual. | `game.js` — lógica.
 Mantenha os arquivos na mesma pasta e substitua os antigos no repositório.
-
-## Controles
-- Computador: Setas | Z atirar | X bomba | C escudo | P pausar | R reiniciar fase
-- Celular: setas, manche, botões C/X/Z, ou arrastar o dedo na tela
-
-## Regras (inalteradas)
-- 3 vidas, vida extra a cada 5.000 pontos, 10 fases com chefão e Desafio Final
-- Ranking/recorde: apenas durante a sessão aberta (limitação conhecida)

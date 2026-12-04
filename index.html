@@ -36,6 +36,7 @@
         <span class="mh-phase">Fase <b id="miniPhase">—</b></span>
         <span class="mh-lives" id="miniLives" aria-label="Vidas">🛸🛸🛸</span>
         <span>💣 <b id="miniBombs">3</b></span>
+        <span>🚀 Vel. <b id="miniSpeed">3</b></span>
         <span class="mh-spacer"></span>
         <button class="mh-btn" id="btnMiniPause" type="button">⏸ Pausar</button>
         <button class="mh-btn" id="btnMiniRestart" type="button">↺ Fase</button>
@@ -63,6 +64,7 @@
         <span class="chip">🔫 Arma: <b id="hudWeapon">Nv. 1</b></span>
         <span class="chip">💣 Bombas: <b id="hudBombs">3</b></span>
         <span class="chip"><span class="dot off" id="hudShieldDot"></span> Escudo (C): <b id="hudShield">pronto</b></span>
+        <span class="chip">🚀 Velocidade: <b id="hudSpeed">Nv. 3</b></span>
         <span class="chip">❤️ Vida extra a cada <b>5.000 pts</b></span>
       </div>
 
@@ -93,6 +95,26 @@
             <button class="btn primary big" id="btnStart" type="button">▶ Jogar</button>
           </div>
           <p style="font-size:14px;margin-top:14px">Setas movem a nave &nbsp;•&nbsp; <b style="color:var(--yellow)">Z</b> atira &nbsp;•&nbsp; <b style="color:#ff8fa0">X</b> bomba &nbsp;•&nbsp; <b style="color:var(--green)">C</b> escudo</p>
+        </div>
+
+        <!-- SPEED SETUP -->
+        <div class="overlay" id="ovSpeed">
+          <div class="speed-card">
+            <h2>Controle a nave e <span class="y">escolha sua velocidade</span></h2>
+            <p>Mova a nave aqui nesta apresentação para sentir a velocidade — sem inimigos, é só teste. Troque o nível e a nave responde na hora.</p>
+            <div class="speed-options" role="radiogroup" aria-label="Velocidade da nave, de 1 a 5">
+              <button type="button" class="speed-opt" data-level="1" role="radio" aria-checked="false"><span class="n">1</span><span class="v">185 px/s</span></button>
+              <button type="button" class="speed-opt" data-level="2" role="radio" aria-checked="false"><span class="n">2</span><span class="v">210 px/s</span></button>
+              <button type="button" class="speed-opt" data-level="3" role="radio" aria-checked="false"><span class="n">3</span><span class="v">235 px/s</span></button>
+              <button type="button" class="speed-opt" data-level="4" role="radio" aria-checked="false"><span class="n">4</span><span class="v">260 px/s</span></button>
+              <button type="button" class="speed-opt" data-level="5" role="radio" aria-checked="false"><span class="n">5</span><span class="v">285 px/s</span></button>
+            </div>
+            <div class="speed-current">Velocidade escolhida: <b id="speedCurrent">Nível 3 — 235 px/s</b></div>
+            <div class="btnrow">
+              <button class="btn primary big" id="btnAdventure" type="button">▶ Iniciar aventura</button>
+            </div>
+          </div>
+          <div class="speed-hint">Teste com as setas, o manche ou arrastando o dedo — a partida só começa no botão Iniciar aventura.</div>
         </div>
 
         <!-- PAUSE -->
@@ -220,8 +242,9 @@
           <div class="key-row"><kbd>P</kbd><span><b>Pausar</b> / continuar</span></div>
           <div class="key-row"><kbd>R</kbd><span><b>Reiniciar</b> a fase atual</span></div>
           <div class="key-row"><span style="font-size:17px">🕹️</span><span><b>Manche</b> (celular) — empurre para indicar a direção; empurrar também atira</span></div>
+          <div class="key-row"><kbd>1–5</kbd><span><b>Velocidade</b> — escolhida na tela antes da aventura (nível 1 = velocidade dos disparos inimigos, 185 px/s; sobe de 25 em 25 até 285 px/s)</span></div>
         </div>
-        <p class="note" style="margin-top:12px">Pegue os itens que caem dos inimigos: <b style="color:var(--yellow)">⬆ arma melhor</b>, <b style="color:var(--green)">🛡 escudo</b>, <b style="color:#ff8fa0">💣 bomba</b> e, raramente, <b style="color:var(--red)">❤️ vida</b>. No celular, use as setas ou o manche virtual — ou arraste o dedo sobre a tela. A nave anda sempre na <b>mesma velocidade constante</b> em todos os controles (teclado, setas e manche): o manche só indica a direção, sem acelerar conforme a inclinação — assim o desvio fica preciso e previsível. Ao começar a partida, o topo da página é minimizado automaticamente (fica só uma barrinha com pontos, fase, vidas e pausa), os controles ficam fixos na parte de baixo da tela e o topo completo volta no menu e no fim da partida.</p>
+        <p class="note" style="margin-top:12px">Pegue os itens que caem dos inimigos: <b style="color:var(--yellow)">⬆ arma melhor</b>, <b style="color:var(--green)">🛡 escudo</b>, <b style="color:#ff8fa0">💣 bomba</b> e, raramente, <b style="color:var(--red)">❤️ vida</b>. No celular, use as setas ou o manche virtual — ou arraste o dedo sobre a tela. Antes de cada aventura você escolhe a <b>velocidade da nave (1 a 5)</b> numa tela de teste e ela fica salva para as próximas partidas da sessão. Durante a partida, a nave anda sempre na <b>velocidade constante do nível escolhido</b>, igual em todos os controles (teclado, setas e manche): o manche só indica a direção, sem acelerar conforme a inclinação — assim o desvio fica preciso e previsível. Ao começar a partida, o topo da página é minimizado automaticamente (fica só uma barrinha com pontos, fase, vidas e pausa), os controles ficam fixos na parte de baixo da tela e o topo completo volta no menu e no fim da partida.</p>
       </div>
 
       <div class="panel">

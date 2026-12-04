@@ -40,6 +40,12 @@ var SFX = {
 /* ================= config ================= */
 var W=480, H=640;
 var EXTRA_LIFE_EVERY = 5000;
+/* Velocidades escolhíveis da nave (níveis 1–5), em px/s.
+   Nível 1 = 185 px/s, a velocidade dos disparos dos inimigos atiradores neste
+   jogo (projéteis comuns). Sobe de 25 em 25 — intervalos pequenos e iguais —
+   até 285 px/s no nível 5, abaixo dos 302 px/s fixos antigos. */
+var SPEED_LEVELS = [185, 210, 235, 260, 285];
+var speedLevel = 3; // nível salvo da sessão; pré-selecionado ao reabrir a tela
 var PHASES = [
   {n:1,  name:"Órbita Baixa",      wave:26, spawn:1.05, spd:1.00, boss:"Sentinela V-1",   bossHp:70},
   {n:2,  name:"Cinturão de Rochas",wave:28, spawn:0.95, spd:1.08, boss:"Devorador K-2",   bossHp:100},
@@ -56,7 +62,7 @@ var PHASES = [
 
 /* ================= state ================= */
 var canvas=$('game'), ctx=canvas.getContext('2d');
-var state='menu'; // menu | playing | paused | phaseclear | gameover | victory
+var state='menu'; // menu | setup | playing | paused | phaseclear | gameover | victory
 var keys={};
 var joy={x:0,y:0,firing:false}; // manche virtual (analógico, -1..1 por eixo)
 var ranking=[]; // {name, score, phase, date} — memória da sessão
@@ -75,11 +81,10 @@ function newGame(){
 }
 var player=null;
 function newPlayer(){
-  // Velocidade ÚNICA e constante (física clássica de shmup): sem inércia, sem aceleração
-  // e sem variação por controle ou fase. 302 px/s = equivalente proporcional aos
-  // 340 px/s de referência num campo de 540px, aplicado ao canvas de 480px
-  // (atravessa a largura em ~1,6s — rápido para desviar, sem perder o controle).
-  return { x:W/2, y:H-90, r:13, speed:302, weapon:1, fireCd:0, invuln:0, shieldT:0, shieldCd:0, alive:true, respawnT:0 };
+  // Velocidade ÚNICA e constante durante a partida (física clássica de shmup):
+  // sem inércia, sem aceleração e sem variação por controle ou fase. O valor é o
+  // nível 1–5 escolhido na tela de velocidade antes da aventura.
+  return { x:W/2, y:H-90, r:13, speed:SPEED_LEVELS[speedLevel-1], weapon:1, fireCd:0, invuln:0, shieldT:0, shieldCd:0, alive:true, respawnT:0 };
 }
 var bullets=[], ebullets=[], enemies=[], parts=[], powers=[], stars=[];
 for(var i=0;i<110;i++){ stars.push({x:Math.random()*W, y:Math.random()*H, s:Math.random()*2+0.4, v:rand(18,90)}); }
@@ -131,6 +136,8 @@ function updateHUD(){
   $('miniPhase').textContent = p? (p.final? 'FINAL' : p.n+' / 10') : '—';
   $('miniLives').textContent = hearts || '—';
   $('miniBombs').textContent = G.bombs;
+  $('miniSpeed').textContent = speedLevel;
+  $('hudSpeed').textContent = 'Nv. '+speedLevel+' ('+SPEED_LEVELS[speedLevel-1]+' px/s)';
   $('hudCombo').textContent = Math.floor(G.cleanTime)+'s';
   $('hudMult').textContent = G.mult;
   $('hudWeapon').textContent = 'Nv. '+(player? player.weapon : 1);
@@ -148,9 +155,10 @@ function toast(t1,t2,color){
   if(toastTimer) clearTimeout(toastTimer);
   toastTimer=setTimeout(function(){ $('toast').classList.remove('show'); },1900);
 }
+var OVERLAYS=['ovMenu','ovSpeed','ovPause','ovPhaseClear','ovGameOver','ovVictory'];
 function showOverlay(id){
-  ['ovMenu','ovPause','ovPhaseClear','ovGameOver','ovVictory'].forEach(function(o){ $(o).classList.toggle('show', o===id); });
-  if(!id){ ['ovMenu','ovPause','ovPhaseClear','ovGameOver','ovVictory'].forEach(function(o){ $(o).classList.remove('show'); }); }
+  OVERLAYS.forEach(function(o){ $(o).classList.toggle('show', o===id); });
+  if(!id){ OVERLAYS.forEach(function(o){ $(o).classList.remove('show'); }); }
 }
 
 /* ================= scoring ================= */
@@ -165,6 +173,31 @@ function addScore(n){
 }
 
 /* ================= flow ================= */
+/* ---------- tela de velocidade ---------- */
+function applySpeed(n){
+  speedLevel = clamp(n,1,5);
+  if(player) player.speed = SPEED_LEVELS[speedLevel-1]; // responde na hora, inclusive na apresentação
+  document.querySelectorAll('.speed-opt').forEach(function(b){
+    var on = parseInt(b.getAttribute('data-level'),10)===speedLevel;
+    b.classList.toggle('sel', on);
+    b.setAttribute('aria-checked', on? 'true':'false');
+  });
+  $('speedCurrent').textContent = 'Nível '+speedLevel+' — '+SPEED_LEVELS[speedLevel-1]+' px/s';
+  $('miniSpeed').textContent = speedLevel;
+  $('hudSpeed').textContent = 'Nv. '+speedLevel+' ('+SPEED_LEVELS[speedLevel-1]+' px/s)';
+}
+function openSpeedSetup(){
+  // mini-apresentação jogável: nave de verdade, sem inimigos nem dano — só teste
+  if(!player) player=newPlayer();
+  player.alive=true; player.x=W/2; player.y=H-90;
+  player.invuln=0; player.shieldT=0;
+  bullets=[]; ebullets=[]; enemies=[]; powers=[]; parts=[]; boss=null;
+  $('bossBar').classList.remove('show');
+  applySpeed(speedLevel); // pré-seleciona o nível salvo nesta sessão
+  state='setup';
+  showOverlay('ovSpeed');
+  ac();
+}
 function startGame(){
   var name=($('pilotName').value||'').trim().toUpperCase();
   pilotName = name || 'PILOTO';
@@ -358,24 +391,10 @@ function killBoss(){
 }
 
 /* ================= update ================= */
-function update(dt){
-  // stars always drift
-  stars.forEach(function(s){ s.y+=s.v*dt*(state==='playing'?1.9:1); if(s.y>H){s.y=-2; s.x=Math.random()*W;} });
-  if(state!=='playing' || !G) { updateParts(dt); return; }
-
-  var p=PHASES[G.phaseIdx];
-  G.time+=dt;
-
-  // survival scoring
-  if(player.alive){
-    G.cleanTime+=dt; G.survivalAcc+=dt;
-    G.mult = clamp(1+Math.floor(G.cleanTime/5),1,5);
-    while(G.survivalAcc>=1){ G.survivalAcc-=1; addScore(15*G.mult); }
-  }
-
-  // player movement — velocidade única e constante para TODOS os controles
-  // (teclado, D-pad e manche), sem inércia: apertou, anda na velocidade cheia;
-  // soltou, para na hora. O manche fornece só a DIREÇÃO (vetor normalizado).
+// Movimento da nave — velocidade única e constante para TODOS os controles
+// (teclado, D-pad e manche), sem inércia: apertou, anda na velocidade cheia do
+// nível escolhido; soltou, para na hora. O manche fornece só a DIREÇÃO.
+function moveShip(dt){
   var mvx=0, mvy=0;
   if(keys.ArrowLeft||keys.a) mvx-=1;
   if(keys.ArrowRight||keys.d) mvx+=1;
@@ -388,6 +407,28 @@ function update(dt){
     player.x=clamp(player.x+mvx*player.speed*dt, 20, W-20);
     player.y=clamp(player.y+mvy*player.speed*dt, H*0.35, H-24);
   }
+}
+function update(dt){
+  // stars always drift
+  stars.forEach(function(s){ s.y+=s.v*dt*(state==='playing'?1.9:1); if(s.y>H){s.y=-2; s.x=Math.random()*W;} });
+  if(state==='setup'){ // apresentação de teste: só mover a nave, sem inimigos nem dano
+    if(player && player.alive) moveShip(dt);
+    updateParts(dt); return;
+  }
+  if(state!=='playing' || !G) { updateParts(dt); return; }
+
+  var p=PHASES[G.phaseIdx];
+  G.time+=dt;
+
+  // survival scoring
+  if(player.alive){
+    G.cleanTime+=dt; G.survivalAcc+=dt;
+    G.mult = clamp(1+Math.floor(G.cleanTime/5),1,5);
+    while(G.survivalAcc>=1){ G.survivalAcc-=1; addScore(15*G.mult); }
+  }
+
+  // player movement — mesma função da apresentação de teste (moveShip)
+  moveShip(dt);
   if(player.invuln>0) player.invuln-=dt;
   if(player.shieldT>0) player.shieldT-=dt;
   if(player.shieldCd>0) player.shieldCd-=dt;
@@ -676,15 +717,20 @@ function draw(){
 }
 
 /* ================= loop ================= */
-var lastT=0, chromePlaying=null;
+var lastT=0, chromePlaying=null, chromeSetup=null;
 function loop(ts){
   var dt=Math.min(0.033,(ts-lastT)/1000||0.016); lastT=ts;
-  // topo minimizado durante a partida; volta sozinho no menu, na pausa de fim de fase e no fim do jogo
-  var playingNow = (state==='playing'||state==='paused');
+  // topo minimizado durante a partida e na tela de velocidade; volta sozinho no menu e no fim do jogo
+  var playingNow = (state==='playing'||state==='paused'||state==='setup');
   if(playingNow!==chromePlaying){
     chromePlaying=playingNow;
     document.body.classList.toggle('is-playing', playingNow);
     if(playingNow){ window.scrollTo(0,0); }
+  }
+  var setupNow = (state==='setup');
+  if(setupNow!==chromeSetup){
+    chromeSetup=setupNow;
+    document.body.classList.toggle('is-setup', setupNow);
   }
   update(dt); draw();
   requestAnimationFrame(loop);
@@ -709,10 +755,12 @@ document.addEventListener('keydown',function(e){
   if(k.toLowerCase()==='r'){
     if(state==='playing'||state==='paused') restartPhase();
   }
+  if(state==='setup' && ['1','2','3','4','5'].indexOf(k)>=0){ applySpeed(parseInt(k,10)); }
   if(k==='Enter'){
-    if(state==='menu') startGame();
+    // na tela de velocidade, NENHUMA tecla fecha a tela: só o botão "Iniciar aventura"
+    if(state==='menu') openSpeedSetup();
     else if(state==='phaseclear') nextPhase();
-    else if(state==='gameover'||state==='victory') startGame();
+    else if(state==='gameover'||state==='victory') openSpeedSetup();
   }
 });
 document.addEventListener('keyup',function(e){
@@ -758,7 +806,7 @@ function stickMove(e){
     joy.x=dx/len; joy.y=dy/len; joy.firing=true;
     // resposta imediata: move a nave já neste evento, sem esperar o próximo quadro,
     // na mesma velocidade constante dos demais controles
-    if(state==='playing' && player && player.alive){
+    if((state==='playing'||state==='setup') && player && player.alive){
       player.x=clamp(player.x+joy.x*player.speed*(1/60), 20, W-20);
       player.y=clamp(player.y+joy.y*player.speed*(1/60), H*0.35, H-24);
     }
@@ -783,7 +831,7 @@ canvas.addEventListener('pointerdown',function(e){ dragging=true; movePlayerTo(e
 canvas.addEventListener('pointermove',function(e){ if(dragging) movePlayerTo(e); });
 window.addEventListener('pointerup',function(){ dragging=false; });
 function movePlayerTo(e){
-  if(state!=='playing'||!player) return;
+  if((state!=='playing'&&state!=='setup')||!player) return;
   var r=canvas.getBoundingClientRect();
   player.x=clamp((e.clientX-r.left)/r.width*W,20,W-20);
   player.y=clamp((e.clientY-r.top)/r.height*H,H*0.3,H-24);
@@ -805,9 +853,17 @@ function nextPhase(){
   else toast('FASE '+p.n, p.name);
   renderPhaseList(); updateHUD();
 }
-$('btnStart').addEventListener('click',startGame);
+$('btnStart').addEventListener('click',openSpeedSetup);
+$('btnAdventure').addEventListener('click',function(){
+  // ÚNICO jeito de sair da tela de velocidade: este botão. Aplica e salva o
+  // nível escolhido (speedLevel fica na sessão) e começa a partida.
+  if(state==='setup') startGame();
+});
+document.querySelectorAll('.speed-opt').forEach(function(b){
+  b.addEventListener('click',function(){ applySpeed(parseInt(b.getAttribute('data-level'),10)); ac(); });
+});
 $('btnPlay2').addEventListener('click',function(){
-  if(state==='menu'||state==='gameover'||state==='victory') startGame();
+  if(state==='menu'||state==='gameover'||state==='victory') openSpeedSetup();
   else if(state==='paused') resumeGame();
   else if(state==='phaseclear') nextPhase();
 });
@@ -819,8 +875,8 @@ $('btnResume').addEventListener('click',resumeGame);
 $('btnRestartFromPause').addEventListener('click',restartPhase);
 $('btnQuitFromPause').addEventListener('click',quitToMenu);
 $('btnNextPhase').addEventListener('click',nextPhase);
-$('btnAgain').addEventListener('click',startGame);
-$('btnAgainVic').addEventListener('click',startGame);
+$('btnAgain').addEventListener('click',openSpeedSetup);
+$('btnAgainVic').addEventListener('click',openSpeedSetup);
 $('btnMenuFromOver').addEventListener('click',quitToMenu);
 $('btnMenuFromVic').addEventListener('click',quitToMenu);
 $('btnResetRank').addEventListener('click',function(){ ranking=[]; renderRanking(); refreshBest(); });
@@ -829,7 +885,7 @@ $('btnSound').addEventListener('click',function(){
   $('btnSound').textContent = soundOn? '🔊 Som: ligado' : '🔇 Som: desligado';
   if(soundOn) SFX.power();
 });
-$('pilotName').addEventListener('keydown',function(e){ e.stopPropagation(); if(e.key==='Enter'){ startGame(); } });
+$('pilotName').addEventListener('keydown',function(e){ e.stopPropagation(); if(e.key==='Enter'){ openSpeedSetup(); } });
 document.addEventListener('pointerdown',function(){ ac(); },{once:true});
 
 /* init */

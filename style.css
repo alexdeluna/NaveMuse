@@ -180,6 +180,36 @@
   @keyframes warnflash{50%{background:rgba(255,46,77,.16)}}
   @media (prefers-reduced-motion: reduce){.warn-flash{animation:none}}
 
+  /* ---------- tela de velocidade (pré-partida) ---------- */
+  #ovSpeed{
+    justify-content:flex-start;padding-top:16px;pointer-events:none;
+    background:linear-gradient(180deg, rgba(2,3,12,.92), rgba(2,3,12,.45) 55%, rgba(2,3,12,.12));
+  }
+  .speed-card{
+    pointer-events:auto;background:var(--panel);border:1px solid var(--line2);border-radius:12px;
+    padding:16px 18px 14px;width:100%;max-width:440px;box-shadow:0 14px 40px rgba(0,0,0,.55);
+  }
+  .speed-card h2{font-size:clamp(19px,4.6vw,26px)}
+  .speed-card p{margin-bottom:8px}
+  .speed-options{display:flex;gap:7px;justify-content:center;margin:10px 0 8px}
+  .speed-opt{
+    flex:1 1 0;min-width:0;border:1px solid var(--line2);background:var(--panel2);color:var(--text);
+    border-radius:9px;padding:8px 2px 7px;cursor:pointer;text-align:center;line-height:1.1;
+  }
+  .speed-opt .n{display:block;font-family:"Orbitron",sans-serif;font-weight:900;font-size:20px}
+  .speed-opt .v{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:2px;letter-spacing:.02em}
+  .speed-opt:hover{border-color:var(--blue)}
+  .speed-opt.sel{background:var(--yellow);border-color:var(--yellow);color:#111}
+  .speed-opt.sel .v{color:#4a3d00}
+  .speed-current{font-weight:700;font-size:15px;color:var(--muted);margin:2px 0 12px}
+  .speed-current b{color:var(--yellow);font-family:"Orbitron",sans-serif}
+  .speed-hint{
+    position:absolute;left:50%;transform:translateX(-50%);bottom:12px;width:max-content;max-width:92%;
+    background:rgba(5,9,20,.82);border:1px solid var(--line);border-radius:8px;padding:6px 12px;
+    color:var(--muted);font-size:13.5px;font-weight:600;pointer-events:none;text-align:center;
+  }
+  body.is-setup .mini-hud{display:none}
+
   /* ---------- mini HUD: só durante a partida ---------- */
   .mini-hud{
     display:none;align-items:center;gap:6px 14px;flex-wrap:wrap;
