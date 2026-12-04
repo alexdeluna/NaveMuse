@@ -58,6 +58,7 @@ var PHASES = [
 var canvas=$('game'), ctx=canvas.getContext('2d');
 var state='menu'; // menu | playing | paused | phaseclear | gameover | victory
 var keys={};
+var joy={x:0,y:0,firing:false}; // manche virtual (analógico, -1..1 por eixo)
 var ranking=[]; // {name, score, phase, date} — memória da sessão
 var pilotName='PILOTO';
 
@@ -372,13 +373,18 @@ function update(dt){
   if(mvx&&mvy){ mvx*=0.7071; mvy*=0.7071; }
   player.x=clamp(player.x+mvx*player.speed*dt, 20, W-20);
   player.y=clamp(player.y+mvy*player.speed*dt, H*0.35, H-24);
+  // manche virtual: velocidade proporcional à inclinação
+  if(joy.x||joy.y){
+    player.x=clamp(player.x+joy.x*player.speed*dt, 20, W-20);
+    player.y=clamp(player.y+joy.y*player.speed*dt, H*0.35, H-24);
+  }
   if(player.invuln>0) player.invuln-=dt;
   if(player.shieldT>0) player.shieldT-=dt;
   if(player.shieldCd>0) player.shieldCd-=dt;
 
   // shooting
   player.fireCd-=dt;
-  if((keys.z||keys[' ']) && player.alive && player.fireCd<=0){
+  if((keys.z||keys[' ']||joy.firing) && player.alive && player.fireCd<=0){
     player.fireCd = player.weapon>=3? 0.13 : 0.16;
     var bx=player.x, by=player.y-18;
     if(player.weapon===1){ bullets.push({x:bx,y:by,vx:0,vy:-560,r:4}); }
@@ -715,6 +721,32 @@ document.querySelectorAll('.tbtn').forEach(function(btn){
   btn.addEventListener('pointerleave',off);
   btn.addEventListener('pointercancel',off);
 });
+// virtual joystick (manche): empurre o knob para mover a nave; empurrar também atira
+var stickEl=$('stick'), knobEl=$('stickKnob'), stickId=null;
+function stickMove(e){
+  var r=stickEl.getBoundingClientRect();
+  var max=r.width/2-4;
+  var dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2);
+  var len=Math.sqrt(dx*dx+dy*dy);
+  if(len>max){ dx*=max/len; dy*=max/len; len=max; }
+  knobEl.style.transform='translate(calc(-50% + '+dx+'px), calc(-50% + '+dy+'px))';
+  var DEAD=9;
+  if(len<DEAD){ joy.x=0; joy.y=0; joy.firing=false; }
+  else { joy.x=dx/max; joy.y=dy/max; joy.firing=true; }
+}
+function stickReset(){
+  stickId=null; joy.x=0; joy.y=0; joy.firing=false;
+  knobEl.style.transform='translate(-50%,-50%)';
+  stickEl.classList.remove('on');
+}
+stickEl.addEventListener('pointerdown',function(e){
+  e.preventDefault(); stickId=e.pointerId;
+  try{ stickEl.setPointerCapture(e.pointerId); }catch(err){}
+  stickEl.classList.add('on'); stickMove(e); ac();
+});
+stickEl.addEventListener('pointermove',function(e){ if(stickId===e.pointerId) stickMove(e); });
+stickEl.addEventListener('pointerup',function(e){ if(stickId===e.pointerId) stickReset(); });
+stickEl.addEventListener('pointercancel',function(e){ if(stickId===e.pointerId) stickReset(); });
 // drag on canvas to move (touch/mouse)
 var dragging=false;
 canvas.addEventListener('pointerdown',function(e){ dragging=true; movePlayerTo(e); });

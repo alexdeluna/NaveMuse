@@ -106,7 +106,7 @@
   .game-controls .btn{flex:1 1 110px}
 
   /* touch controls */
-  .touch{display:none;padding:10px;background:var(--panel);border-top:1px solid var(--line);gap:10px;justify-content:space-between;align-items:center}
+  .touch{display:none;padding:10px;background:var(--panel);border-top:1px solid var(--line);gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
   .touch .pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:5px}
   .touch .acts{display:flex;gap:8px}
   .tbtn{
@@ -116,6 +116,25 @@
   .tbtn:active,.tbtn.on{background:var(--blue2);border-color:var(--blue)}
   .tbtn.z{border-color:#7a6200;color:var(--yellow)} .tbtn.x{border-color:#5b1a28;color:#ff8fa0} .tbtn.c{border-color:#14532d;color:var(--green)}
   .tbtn.z:active,.tbtn.z.on{background:#4a3d00} .tbtn.x:active,.tbtn.x.on{background:#4a1220} .tbtn.c:active,.tbtn.c.on{background:#0d3319}
+  /* virtual joystick (manche) */
+  .stick-wrap{display:flex;flex-direction:column;align-items:center;gap:5px}
+  .stick{
+    width:104px;height:104px;border-radius:50%;position:relative;flex:0 0 auto;
+    border:1px solid var(--line2);background:radial-gradient(circle at 50% 42%, #131c3d, #070c1e 72%);
+    touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;
+  }
+  .stick::before{content:"";position:absolute;inset:9px;border-radius:50%;border:1px dashed rgba(56,189,248,.35)}
+  .stick-knob{
+    position:absolute;left:50%;top:50%;width:46px;height:46px;border-radius:50%;
+    transform:translate(-50%,-50%);pointer-events:none;
+    background:radial-gradient(circle at 38% 32%, #3d4f86, #141d3a 70%);
+    border:2px solid var(--blue);box-shadow:0 4px 10px rgba(0,0,0,.55);
+  }
+  .stick-knob::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:50%;background:var(--yellow);transform:translate(-50%,-50%)}
+  .stick.on{border-color:var(--blue)}
+  .stick.on .stick-knob{border-color:var(--yellow)}
+  .stick-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted2);font-weight:700}
+  @media (max-width:480px){.stick-wrap{order:3;width:100%;margin-top:2px}}
   @media (pointer:coarse){.touch{display:flex}}
   @media (max-width:560px){.touch{display:flex}}
 
