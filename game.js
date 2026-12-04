@@ -75,7 +75,11 @@ function newGame(){
 }
 var player=null;
 function newPlayer(){
-  return { x:W/2, y:H-90, r:13, speed:330, weapon:1, fireCd:0, invuln:0, shieldT:0, shieldCd:0, alive:true, respawnT:0 };
+  // Velocidade ÚNICA e constante (física clássica de shmup): sem inércia, sem aceleração
+  // e sem variação por controle ou fase. 302 px/s = equivalente proporcional aos
+  // 340 px/s de referência num campo de 540px, aplicado ao canvas de 480px
+  // (atravessa a largura em ~1,6s — rápido para desviar, sem perder o controle).
+  return { x:W/2, y:H-90, r:13, speed:302, weapon:1, fireCd:0, invuln:0, shieldT:0, shieldCd:0, alive:true, respawnT:0 };
 }
 var bullets=[], ebullets=[], enemies=[], parts=[], powers=[], stars=[];
 for(var i=0;i<110;i++){ stars.push({x:Math.random()*W, y:Math.random()*H, s:Math.random()*2+0.4, v:rand(18,90)}); }
@@ -369,20 +373,20 @@ function update(dt){
     while(G.survivalAcc>=1){ G.survivalAcc-=1; addScore(15*G.mult); }
   }
 
-  // player movement
+  // player movement — velocidade única e constante para TODOS os controles
+  // (teclado, D-pad e manche), sem inércia: apertou, anda na velocidade cheia;
+  // soltou, para na hora. O manche fornece só a DIREÇÃO (vetor normalizado).
   var mvx=0, mvy=0;
   if(keys.ArrowLeft||keys.a) mvx-=1;
   if(keys.ArrowRight||keys.d) mvx+=1;
   if(keys.ArrowUp||keys.w) mvy-=1;
   if(keys.ArrowDown||keys.s) mvy+=1;
-  if(mvx&&mvy){ mvx*=0.7071; mvy*=0.7071; }
-  player.x=clamp(player.x+mvx*player.speed*dt, 20, W-20);
-  player.y=clamp(player.y+mvy*player.speed*dt, H*0.35, H-24);
-  // manche virtual: velocidade proporcional à inclinação (resposta rápida, sem suavização)
-  if(joy.x||joy.y){
-    var js = player.speed*1.45; // manche mais ágil que as setas: inclinação máxima = velocidade máxima na hora
-    player.x=clamp(player.x+joy.x*js*dt, 20, W-20);
-    player.y=clamp(player.y+joy.y*js*dt, H*0.35, H-24);
+  if(joy.x||joy.y){ mvx+=joy.x; mvy+=joy.y; }
+  if(mvx||mvy){
+    var mlen=Math.sqrt(mvx*mvx+mvy*mvy);
+    mvx/=mlen; mvy/=mlen; // normaliza: diagonal não é mais rápida que o movimento reto
+    player.x=clamp(player.x+mvx*player.speed*dt, 20, W-20);
+    player.y=clamp(player.y+mvy*player.speed*dt, H*0.35, H-24);
   }
   if(player.invuln>0) player.invuln-=dt;
   if(player.shieldT>0) player.shieldT-=dt;
@@ -749,13 +753,14 @@ function stickMove(e){
   var DEAD=4; // zona morta pequena: a nave responde ao primeiro toque de inclinação
   if(len<DEAD){ joy.x=0; joy.y=0; joy.firing=false; }
   else {
-    // compensa a zona morta para não haver "salto" nem atraso ao sair do centro
-    var mag=(len-DEAD)/(max-DEAD);
-    joy.x=(dx/len)*mag; joy.y=(dy/len)*mag; joy.firing=true;
-    // resposta imediata: move a nave já neste evento, sem esperar o próximo quadro
+    // Manche = só DIREÇÃO: vetor normalizado (magnitude 1), independente de
+    // quanto o jogador inclinou. A velocidade é sempre a mesma constante.
+    joy.x=dx/len; joy.y=dy/len; joy.firing=true;
+    // resposta imediata: move a nave já neste evento, sem esperar o próximo quadro,
+    // na mesma velocidade constante dos demais controles
     if(state==='playing' && player && player.alive){
-      player.x=clamp(player.x+joy.x*player.speed*1.45*(1/60), 20, W-20);
-      player.y=clamp(player.y+joy.y*player.speed*1.45*(1/60), H*0.35, H-24);
+      player.x=clamp(player.x+joy.x*player.speed*(1/60), 20, W-20);
+      player.y=clamp(player.y+joy.y*player.speed*(1/60), H*0.35, H-24);
     }
   }
 }
