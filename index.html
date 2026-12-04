@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Jogo de Nave Espacial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">🚀</div>
+      <div>
+        <h1>Nave <span>Espacial</span></h1>
+        <p>10 fases • chefão em cada fase • desafio final</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="btnSound" type="button">🔊 Som: ligado</button>
+      <button class="btn danger" id="btnResetRank" type="button">Limpar ranking</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- ============ GAME ============ -->
+    <section class="game-shell" aria-label="Área do jogo">
+      <div class="hud">
+        <div class="hud-cell">
+          <div class="hud-label">Pontos</div>
+          <div class="hud-value yellow" id="hudScore">0</div>
+        </div>
+        <div class="hud-cell">
+          <div class="hud-label">Fase</div>
+          <div class="hud-value blue" id="hudPhase">—</div>
+        </div>
+        <div class="hud-cell">
+          <div class="hud-label">Recorde</div>
+          <div class="hud-value" id="hudBest">0</div>
+        </div>
+        <div class="hud-cell">
+          <div class="hud-label">Vidas</div>
+          <div class="lives-row" id="hudLives">🛸🛸🛸</div>
+        </div>
+      </div>
+      <div class="subbar">
+        <span class="chip">⏱️ Sem dano: <b id="hudCombo">0s</b> <span style="color:var(--yellow)">×<span id="hudMult">1</span></span></span>
+        <span class="chip">🔫 Arma: <b id="hudWeapon">Nv. 1</b></span>
+        <span class="chip">💣 Bombas: <b id="hudBombs">3</b></span>
+        <span class="chip"><span class="dot off" id="hudShieldDot"></span> Escudo (C): <b id="hudShield">pronto</b></span>
+        <span class="chip">❤️ Vida extra a cada <b>5.000 pts</b></span>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="game" width="480" height="640"></canvas>
+
+        <div class="bossbar" id="bossBar">
+          <div class="blabel"><span id="bossName">CHEFÃO</span><span id="bossHpText"></span></div>
+          <div class="track"><div class="fill" id="bossFill"></div></div>
+        </div>
+
+        <div class="toast" id="toast"><div class="t1" id="toastT1"></div><div class="t2" id="toastT2"></div></div>
+
+        <!-- MENU -->
+        <div class="overlay show" id="ovMenu">
+          <h2>Nave <span class="y">Espacial</span></h2>
+          <p>Destrua as frotas inimigas, sobreviva sem tomar dano para multiplicar os pontos e derrote o chefão de cada fase. São 10 fases — e um desafio final.</p>
+          <div class="record-box">
+            <div class="rl">🏆 Recorde atual</div>
+            <div class="rv" id="menuBestScore">0</div>
+            <div class="rn" id="menuBestName">Nenhum piloto ainda — seja o primeiro!</div>
+          </div>
+          <label for="pilotName" style="font-weight:700;letter-spacing:.1em;font-size:12.5px;color:var(--muted);text-transform:uppercase">Nome do piloto (vale nome fictício)</label>
+          <div class="name-row">
+            <input id="pilotName" maxlength="14" value="PILOTO" autocomplete="off" />
+          </div>
+          <div class="btnrow">
+            <button class="btn primary big" id="btnStart" type="button">▶ Jogar</button>
+          </div>
+          <p style="font-size:14px;margin-top:14px">Setas movem a nave &nbsp;•&nbsp; <b style="color:var(--yellow)">Z</b> atira &nbsp;•&nbsp; <b style="color:#ff8fa0">X</b> bomba &nbsp;•&nbsp; <b style="color:var(--green)">C</b> escudo</p>
+        </div>
+
+        <!-- PAUSE -->
+        <div class="overlay" id="ovPause">
+          <h2><span class="b">Pausado</span></h2>
+          <p id="pauseInfo">Fase 1 • 0 pontos</p>
+          <div class="btnrow">
+            <button class="btn primary big" id="btnResume" type="button">▶ Continuar</button>
+            <button class="btn" id="btnRestartFromPause" type="button">↺ Reiniciar fase</button>
+            <button class="btn danger" id="btnQuitFromPause" type="button">Sair para o menu</button>
+          </div>
+        </div>
+
+        <!-- PHASE CLEAR -->
+        <div class="overlay" id="ovPhaseClear">
+          <h2>Fase <span class="g">concluída!</span></h2>
+          <p id="phaseClearInfo"></p>
+          <div class="final-stats">
+            <div class="fs"><div class="l">Pontos</div><div class="v" style="color:var(--yellow)" id="pcScore">0</div></div>
+            <div class="fs"><div class="l">Bônus do chefão</div><div class="v" style="color:var(--green)" id="pcBonus">0</div></div>
+            <div class="fs"><div class="l">Vidas</div><div class="v" id="pcLives">3</div></div>
+            <div class="fs"><div class="l">Próxima fase</div><div class="v" style="color:var(--blue)" id="pcNext">2</div></div>
+          </div>
+          <div class="btnrow">
+            <button class="btn primary big" id="btnNextPhase" type="button">Próxima fase ▶</button>
+          </div>
+        </div>
+
+        <!-- GAME OVER -->
+        <div class="overlay" id="ovGameOver">
+          <h2><span class="r">Game Over</span></h2>
+          <p id="gameOverInfo">Sua nave foi destruída.</p>
+          <div class="final-stats">
+            <div class="fs"><div class="l">Pontuação final</div><div class="v" style="color:var(--yellow)" id="goScore">0</div></div>
+            <div class="fs"><div class="l">Fase alcançada</div><div class="v" style="color:var(--blue)" id="goPhase">1</div></div>
+            <div class="fs"><div class="l">Inimigos destruídos</div><div class="v" id="goKills">0</div></div>
+            <div class="fs"><div class="l">Tempo de voo</div><div class="v" id="goTime">0:00</div></div>
+          </div>
+          <p id="goRecordNote" style="color:var(--yellow);font-weight:700"></p>
+          <div class="btnrow">
+            <button class="btn primary big" id="btnAgain" type="button">↺ Jogar novamente</button>
+            <button class="btn" id="btnMenuFromOver" type="button">Menu</button>
+          </div>
+        </div>
+
+        <!-- VICTORY -->
+        <div class="overlay" id="ovVictory">
+          <h2><span class="g">Vitória!</span> 🏆</h2>
+          <p>Você venceu as 10 fases e destruiu a nave-mãe no Desafio Final. A galáxia está a salvo, piloto!</p>
+          <div class="final-stats">
+            <div class="fs"><div class="l">Pontuação final</div><div class="v" style="color:var(--yellow)" id="vicScore">0</div></div>
+            <div class="fs"><div class="l">Inimigos destruídos</div><div class="v" id="vicKills">0</div></div>
+            <div class="fs"><div class="l">Vidas restantes</div><div class="v" id="vicLives">0</div></div>
+            <div class="fs"><div class="l">Tempo de voo</div><div class="v" id="vicTime">0:00</div></div>
+          </div>
+          <p id="vicRecordNote" style="color:var(--yellow);font-weight:700"></p>
+          <div class="btnrow">
+            <button class="btn primary big" id="btnAgainVic" type="button">↺ Jogar novamente</button>
+            <button class="btn" id="btnMenuFromVic" type="button">Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-controls">
+        <button class="btn" id="btnPause" type="button">⏸ Pausar (P)</button>
+        <button class="btn" id="btnRestart" type="button">↺ Reiniciar fase</button>
+        <button class="btn green" id="btnPlay2" type="button">▶ Jogar</button>
+      </div>
+
+      <div class="touch" aria-label="Controles de toque">
+        <div class="pad">
+          <span></span>
+          <div class="tbtn" data-k="up">▲</div>
+          <span></span>
+          <div class="tbtn" data-k="left">◀</div>
+          <div class="tbtn" data-k="down">▼</div>
+          <div class="tbtn" data-k="right">▶</div>
+        </div>
+        <div class="acts">
+          <div class="tbtn c" data-k="c">C</div>
+          <div class="tbtn x" data-k="x">X</div>
+          <div class="tbtn z" data-k="z">Z</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SIDE ============ -->
+    <aside class="side">
+      <div class="panel">
+        <h3><span class="ic">🏆</span> Ranking de recordes</h3>
+        <div id="rankWrap">
+          <p class="empty-rank">Nenhuma partida registrada ainda nesta sessão. Jogue a primeira e coloque seu nome no topo!</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3><span class="ic">⭐</span> Como pontuar</h3>
+        <div class="score-rules">
+          <div class="row"><span>🛸 Voar sem sofrer dano (por segundo)</span><span class="pts">+15 × mult.</span></div>
+          <div class="row"><span>Multiplicador: sobe a cada 5s sem dano (até ×5). Tomou dano? Volta a ×1</span><span class="pts y">×1–×5</span></div>
+          <div class="row"><span>👾 Inimigo básico destruído</span><span class="pts">+100</span></div>
+          <div class="row"><span>🛩️ Inimigo em zigue-zague</span><span class="pts">+150</span></div>
+          <div class="row"><span>🎯 Inimigo atirador</span><span class="pts">+200</span></div>
+          <div class="row"><span>💥 Kamikaze</span><span class="pts">+250</span></div>
+          <div class="row"><span>🛡️ Nave-tanque</span><span class="pts b">+300</span></div>
+          <div class="row"><span>👹 Chefão de fase</span><span class="pts y">+1.000 + 200/fase</span></div>
+          <div class="row"><span>☠️ Chefão final (Desafio Final)</span><span class="pts r">+5.000</span></div>
+          <div class="row"><span>❤️ Vida extra</span><span class="pts">a cada 5.000 pts</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3><span class="ic">🎮</span> Controles</h3>
+        <div class="keys">
+          <div class="key-row"><span><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></span><span><b>Mover</b> a nave</span></div>
+          <div class="key-row"><kbd>Z</kbd><span><b>Atirar</b> (segure p/ tiro contínuo)</span></div>
+          <div class="key-row"><kbd>X</kbd><span><b>Bomba</b> — limpa a tela e fere o chefão</span></div>
+          <div class="key-row"><kbd>C</kbd><span><b>Escudo</b> — 3s de invencibilidade</span></div>
+          <div class="key-row"><kbd>P</kbd><span><b>Pausar</b> / continuar</span></div>
+          <div class="key-row"><kbd>R</kbd><span><b>Reiniciar</b> a fase atual</span></div>
+        </div>
+        <p class="note" style="margin-top:12px">Pegue os itens que caem dos inimigos: <b style="color:var(--yellow)">⬆ arma melhor</b>, <b style="color:var(--green)">🛡 escudo</b>, <b style="color:#ff8fa0">💣 bomba</b> e, raramente, <b style="color:var(--red)">❤️ vida</b>. No celular, use os botões na parte de baixo do jogo.</p>
+      </div>
+
+      <div class="panel">
+        <h3><span class="ic">🗺️</span> Fases</h3>
+        <div class="phase-list" id="phaseList"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
